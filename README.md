@@ -13,8 +13,8 @@
 
 需要 fnOS 1.1.3100 或更高版本，并先在应用中心安装 Node.js v22。
 
-1. 按下文打包得到 `cfdns.fpk`
-2. 飞牛应用中心 → 手动安装 → 选择 `cfdns.fpk`。安装包未签名，系统会提示“未经验证应用”
+1. 从 [Releases](https://github.com/LiamHua/Cloudflare_DNS_FnOS/releases/latest) 下载最新的 `.fpk` 安装包（x86 和 ARM 通用）
+2. 飞牛应用中心 → 手动安装 → 选择下载的文件。安装包未签名，系统会提示“未经验证应用”
 3. 用管理员账号打开应用，填入 API Token
 
 ### 创建 API Token
@@ -25,7 +25,7 @@
 
 Token 以明文保存在 NAS 上应用的配置目录（`token.json`，仅应用用户和 root 可读），不会返回到网页。DNS 改动会记录到应用日志。
 
-## 打包
+## 自行打包
 
 需要飞牛官方工具 [fnpack](https://developer.fnnas.com/docs/cli/fnpack)：
 
