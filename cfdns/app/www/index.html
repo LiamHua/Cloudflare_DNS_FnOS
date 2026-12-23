@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare DNS 管理</title>
+<link rel="stylesheet" href="/app/cfdns/style.css">
+</head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.9 10.6 4.3 4.3 0 0 1 18 19Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14.3 4l1.7-2m0 5v-5h-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16Zm10-14 4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5m4-5v5"/></symbol>
+</svg>
+<main id="setup" class="setup" hidden>
+  <form id="token-form" class="card" autocomplete="off">
+    <span class="logo"><svg><use href="#i-cloud"/></svg></span>
+    <h1>连接 Cloudflare</h1>
+    <p>填入 API Token 后，就能在飞牛上管理名下域名的解析记录。Token 只保存在这台 NAS 上，不会再显示到页面里。</p>
+    <ol>
+      <li>打开 <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">Cloudflare 的 API Tokens 页面</a>，点 Create Token。</li>
+      <li>选择 <b>Edit zone DNS</b>（编辑区域 DNS）模板，再添加一条权限：<b>Zone / Zone / Read</b>（区域 / 区域 / 读取）。</li>
+      <li>在 Zone Resources 里选择要管理的域名，创建后复制 Token。</li>
+    </ol>
+    <label>API Token
+      <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+    </label>
+    <p class="hint">请不要使用 Global API Key，它拥有整个账号的权限。</p>
+    <p id="token-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" id="token-cancel" hidden>取消</button>
+      <button type="submit" class="primary">验证并保存</button>
+    </div>
+  </form>
+</main>
+
+<main id="blocked" class="setup" hidden>
+  <div class="card"><h1 id="blocked-title"></h1><p id="blocked-text"></p>
+    <div class="actions"><button type="button" id="blocked-retry" class="primary">重试</button></div></div>
+</main>
+
+<div id="manager" class="manager" hidden>
+  <header class="top">
+    <div class="brand"><span class="logo"><svg><use href="#i-cloud"/></svg></span><h1>DNS 解析</h1></div>
+    <div class="switcher" id="switcher">
+      <button type="button" id="zone-button" aria-haspopup="true" aria-expanded="false" aria-controls="zone-menu" title="切换域名">
+        <span class="dot" id="zone-dot"></span><span id="zone-name"></span><svg><use href="#i-chevron"/></svg>
+      </button>
+      <div id="zone-menu" class="menu" hidden>
+        <div id="zones" class="zones" role="group" aria-label="选择域名"></div>
+      </div>
+    </div>
+    <button type="button" id="settings" class="icon" title="Token 设置" aria-label="Token 设置"><svg><use href="#i-key"/></svg></button>
+  </header>
+  <main>
+    <p id="zone-notice" class="notice" hidden></p>
+    <div class="toolbar">
+      <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="搜索名称、内容或备注" aria-label="搜索记录"></label>
+      <button type="button" id="refresh" class="icon" title="刷新" aria-label="刷新"><svg><use href="#i-refresh"/></svg></button>
+      <button type="button" id="export"><svg><use href="#i-download"/></svg>导出备份</button>
+      <button type="button" id="add" class="primary"><svg><use href="#i-plus"/></svg>添加记录</button>
+    </div>
+    <div id="types" class="types" role="group" aria-label="按类型筛选"></div>
+    <div class="table">
+      <table>
+        <thead><tr><th>类型</th><th>名称</th><th>内容</th><th>代理</th><th>TTL</th><th><span class="sr">操作</span></th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+      <p id="empty" class="empty"></p>
+    </div>
+  </main>
+</div>
+
+<dialog id="editor">
+  <form id="editor-form" autocomplete="off" novalidate>
+    <h2 id="editor-title"></h2>
+    <div class="grid">
+      <label>类型<select name="type"></select></label>
+      <label>名称<input name="name" spellcheck="false" placeholder="@ 表示根域名"></label>
+    </div>
+    <p id="fqdn" class="hint"></p>
+    <div id="fields" class="grid"></div>
+    <div class="grid">
+      <label>TTL<select name="ttl"></select></label>
+      <label id="proxied-row" class="check"><input type="checkbox" name="proxied" role="switch">通过 Cloudflare 代理</label>
+    </div>
+    <label>备注（可选）<input name="comment"></label>
+    <p id="editor-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" data-close>取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm">
+  <form id="confirm-form">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <p id="confirm-detail" class="detail"></p>
+    <p id="confirm-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" data-close autofocus>取消</button>
+      <button type="submit" id="confirm-ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="token-settings">
+  <h2>Token 设置</h2>
+  <p>当前已保存一个 API Token。更换时，新 Token 验证通过后才会覆盖旧的。</p>
+  <div class="actions">
+    <button type="button" data-close>关闭</button>
+    <button type="button" id="token-remove" class="danger">移除 Token</button>
+    <button type="button" id="token-replace" class="primary">更换 Token</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 后使用。</noscript>
+<script src="/app/cfdns/app.js" type="module"></script>
+</body>
+</html>

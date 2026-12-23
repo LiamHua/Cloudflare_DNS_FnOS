@@ -1,0 +1,4 @@
+# fnOS runs these files on Linux: CRLF would break the lifecycle scripts.
+* text=auto eol=lf
+*.png binary
+*.PNG binary

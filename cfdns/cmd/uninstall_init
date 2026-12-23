@@ -1,0 +1,6 @@
+#!/bin/bash
+# Set by wizard/uninstall; absent during upgrades, so the token then stays.
+if [ "$wizard_delete_token" = "yes" ] && [ -n "$TRIM_PKGETC" ]; then
+  rm -f "$TRIM_PKGETC/token.json"
+fi
+exit 0

@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "cfdns.main": {
+      "title": "Cloudflare DNS",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/cfdns",
+      "gatewaySocket": "app.sock",
+      "url": "/app/cfdns",
+      "allUsers": false
+    }
+  }
+}

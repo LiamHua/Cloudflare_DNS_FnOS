@@ -1,0 +1,15 @@
+appname=cfdns
+version=1.0.1
+display_name=Cloudflare DNS 管理
+desc=在飞牛 fnOS 桌面上直接查看、添加、修改和删除 Cloudflare 的 DNS 解析记录。非 Cloudflare 官方应用。
+source=thirdparty
+platform=all
+maintainer=cfdns
+os_min_version=1.1.3100
+install_dep_apps=nodejs_v22
+desktop_uidir=ui
+desktop_applaunchname=cfdns.main
+ctl_stop=true
+checkport=false
+disable_authorization_path=true
+changelog=界面高度撑满窗口

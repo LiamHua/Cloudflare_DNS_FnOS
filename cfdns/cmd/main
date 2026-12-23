@@ -1,0 +1,59 @@
+#!/bin/bash
+LOG_FILE="${TRIM_PKGVAR}/app.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+ENTRY="${TRIM_APPDEST}/server/main.mjs"
+export PATH=/var/apps/nodejs_v22/target/bin:$PATH
+export WWW_DIR="${TRIM_APPDEST}/www"
+export SOCKET_PATH="${TRIM_APPDEST}/app.sock"
+export CONFIG_DIR="${TRIM_PKGETC}"
+export GATEWAY_PREFIX="/app/cfdns"
+
+fail() {
+  echo "$1" >> "$LOG_FILE"
+  [ -n "$TRIM_TEMP_LOGFILE" ] && echo "$1" > "$TRIM_TEMP_LOGFILE"
+  exit 1
+}
+
+# Sets $pid and succeeds only when it is really our process, not a reused PID.
+find_pid() {
+  pid="$(head -n 1 "$PID_FILE" 2>/dev/null | tr -cd '0-9')"
+  [ -n "$pid" ] && { tr '\0' ' ' < "/proc/$pid/cmdline"; } 2>/dev/null | grep -qF "server/main.mjs"
+}
+
+start_app() {
+  find_pid && return 0
+  command -v node > /dev/null || fail "未找到 Node.js 运行环境，请先在应用中心安装 Node.js v22"
+  if [ -f "$LOG_FILE" ] && [ "$(wc -c < "$LOG_FILE")" -gt 2097152 ]; then
+    mv -f "$LOG_FILE" "$LOG_FILE.1"
+  fi
+  rm -f "$SOCKET_PATH"
+  nohup node "$ENTRY" >> "$LOG_FILE" 2>&1 < /dev/null &
+  echo "$!" > "$PID_FILE"
+  for _ in $(seq 1 20); do
+    [ -S "$SOCKET_PATH" ] && return 0
+    sleep 0.5
+    find_pid || break
+  done
+  stop_app
+  fail "服务启动失败，请查看应用日志"
+}
+
+stop_app() {
+  if find_pid; then
+    kill -TERM "$pid" 2>/dev/null
+    for _ in $(seq 1 20); do
+      find_pid || break
+      sleep 0.5
+    done
+    find_pid && kill -KILL "$pid" 2>/dev/null
+  fi
+  rm -f "$PID_FILE" "$SOCKET_PATH"
+}
+
+case "$1" in
+  start) start_app ;;
+  stop) stop_app ;;
+  status) find_pid || exit 3 ;;
+  *) fail "Unknown command: $1" ;;
+esac
+exit 0

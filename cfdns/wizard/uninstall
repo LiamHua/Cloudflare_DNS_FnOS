@@ -1,0 +1,21 @@
+[
+  {
+    "stepTitle": "卸载 Cloudflare DNS 管理",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "卸载不会改动 Cloudflare 上的任何解析记录。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_delete_token",
+        "label": "保存在本机的 API Token",
+        "initValue": "yes",
+        "options": [
+          { "label": "删除", "value": "yes" },
+          { "label": "保留，方便以后重装", "value": "no" }
+        ]
+      }
+    ]
+  }
+]
