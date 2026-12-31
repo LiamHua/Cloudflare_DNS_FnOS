@@ -6,7 +6,7 @@ export PATH=/var/apps/nodejs_v22/target/bin:$PATH
 export WWW_DIR="${TRIM_APPDEST}/www"
 export SOCKET_PATH="${TRIM_APPDEST}/app.sock"
 export CONFIG_DIR="${TRIM_PKGETC}"
-export GATEWAY_PREFIX="/app/cfdns"
+export GATEWAY_PREFIX="/app/com-liamhua-cfdns"
 
 fail() {
   echo "$1" >> "$LOG_FILE"

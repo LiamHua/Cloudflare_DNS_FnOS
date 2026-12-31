@@ -16,10 +16,10 @@ before(async () => {
   cf = await startMock();
   Z = cf.zones[0].id;
   dir = await mkdtemp(join(tmpdir(), "cfdns-"));
-  server = createServer(createHandler({ prefix: "/app/cfdns", store: createStore(dir), apiBase: cf.base,
+  server = createServer(createHandler({ prefix: "/app/com-liamhua-cfdns", store: createStore(dir), apiBase: cf.base,
     wwwDir: fileURLToPath(new URL("../cfdns/app/www", import.meta.url)), log: (l) => logs.push(l) }));
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  base = `http://127.0.0.1:${server.address().port}/app/cfdns`;
+  base = `http://127.0.0.1:${server.address().port}/app/com-liamhua-cfdns`;
 });
 after(async () => { cf.close(); server.close(); server.closeAllConnections(); await rm(dir, { recursive: true }); });
 
@@ -99,4 +99,18 @@ test("removes the token, and logs changes without it", async () => {
   assert.ok(logs.some((l) => l.includes("record.delete")));
   assert.ok(!logs.join("\n").includes(GOOD_TOKEN));
   assert.ok(!logs.join("\n").includes("Unexpected"));
+});
+test("every file uses the package name from the manifest", async () => {
+  const read = (p) => readFile(new URL(`../cfdns/${p}`, import.meta.url), "utf8");
+  const manifest = Object.fromEntries((await read("manifest")).split("\n").filter(Boolean).map((l) => l.split(/=(.*)/s, 2)));
+  const name = manifest.appname, path = `/app/${name}`;
+  // No dots: with com.liamhua.cfdns the fnOS gateway answered 404 for /app/{appname}.
+  assert.match(name, /^(?=.{5,30}$)[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/);
+  const entry = JSON.parse(await read("app/ui/config"))[".url"][manifest.desktop_applaunchname];
+  assert.ok(manifest.desktop_applaunchname.startsWith(`${name}.`));
+  assert.deepEqual([entry.gatewayPrefix, entry.url], [path, path]);
+  assert.ok((await read("cmd/main")).includes(`GATEWAY_PREFIX="${path}"`));
+  assert.ok((await read("app/www/app.js")).includes(`"${path}/api"`));
+  const links = [...(await read("app/www/index.html")).matchAll(/"(\/app\/[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, [`${path}/style.css`, `${path}/app.js`]);
 });

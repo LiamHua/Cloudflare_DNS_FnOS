@@ -4,7 +4,7 @@ fnpack on Windows stores every file as 0666, so lifecycle scripts are not execut
 the app's code is writable by any local user. File contents are left alone; only modes
 and the app.tgz checksum in the manifest change. Not for signed packages.
 
-Usage: python tools/fix_fpk_modes.py cfdns.fpk
+Usage: python tools/fix_fpk_modes.py com-liamhua-cfdns.fpk
 """
 import hashlib, io, re, sys, tarfile
 

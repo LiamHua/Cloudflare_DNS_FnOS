@@ -1,4 +1,4 @@
-# Cloudflare DNS 管理（飞牛 fnOS 应用）
+# Cloudflare DNS（飞牛 fnOS 应用）
 
 在飞牛 fnOS 桌面上直接管理 Cloudflare 的 DNS 解析，不用每次登录 Cloudflare 后台。非 Cloudflare 官方应用。
 
@@ -36,7 +36,7 @@ fnpack build --nosign --directory cfdns
 在 Windows 上打包会丢失 Linux 权限位，还要再运行一次：
 
 ```sh
-python tools/fix_fpk_modes.py cfdns.fpk
+python tools/fix_fpk_modes.py com-liamhua-cfdns.fpk
 ```
 
 ## 开发

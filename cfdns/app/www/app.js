@@ -1,4 +1,4 @@
-const API = "/app/cfdns/api";
+const API = "/app/com-liamhua-cfdns/api";
 const $ = (id) => document.getElementById(id);
 const EDITABLE = ["A", "AAAA", "CNAME", "TXT", "MX", "NS", "SRV", "CAA", "PTR"];
 const PROXIABLE = ["A", "AAAA", "CNAME"];

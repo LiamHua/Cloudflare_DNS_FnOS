@@ -1,13 +1,13 @@
 {
   ".url": {
-    "cfdns.main": {
+    "com-liamhua-cfdns.main": {
       "title": "Cloudflare DNS",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
-      "gatewayPrefix": "/app/cfdns",
+      "gatewayPrefix": "/app/com-liamhua-cfdns",
       "gatewaySocket": "app.sock",
-      "url": "/app/cfdns",
+      "url": "/app/com-liamhua-cfdns",
       "allUsers": false
     }
   }
