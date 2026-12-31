@@ -14,8 +14,12 @@
 需要 fnOS 1.1.3100 或更高版本，并先在应用中心安装 Node.js v22。
 
 1. 从 [Releases](https://github.com/LiamHua/Cloudflare_DNS_FnOS/releases/latest) 下载最新的 `.fpk` 安装包（x86 和 ARM 通用）
-2. 飞牛应用中心 → 手动安装 → 选择下载的文件。安装包未签名，系统会提示“未经验证应用”
+2. 飞牛应用中心 → 手动安装 → 选择下载的文件。安装包已加开发者签名
 3. 用管理员账号打开应用，填入 API Token
+
+### 从旧版 `cfdns` 换过来
+
+包名已由 `cfdns` 改为 `com-liamhua-cfdns`，飞牛会把它当成一个新应用，不会覆盖旧版。先安装新版并重新填入 API Token，确认能看到解析记录后，再卸载旧版“Cloudflare DNS 管理”。
 
 ### 创建 API Token
 
@@ -27,7 +31,9 @@ Token 以明文保存在 NAS 上应用的配置目录（`token.json`，仅应用
 
 ## 自行打包
 
-需要飞牛官方工具 [fnpack](https://developer.fnnas.com/docs/cli/fnpack)：
+需要飞牛官方工具 [fnpack](https://developer.fnnas.com/docs/cli/fnpack)。
+
+本地测试用的无签名包：
 
 ```sh
 fnpack build --nosign --directory cfdns
@@ -37,6 +43,12 @@ fnpack build --nosign --directory cfdns
 
 ```sh
 python tools/fix_fpk_modes.py com-liamhua-cfdns.fpk
+```
+
+正式发布的签名包要在 Linux 或飞牛上打，因为签名后不能再修复权限。证书申请见[应用签名](https://developer.fnnas.com/docs/quick-started/app-signing/)，私钥不要放进仓库：
+
+```sh
+fnpack build --key /path/to/developer.key --cert /path/to/developer.crt --directory cfdns
 ```
 
 ## 开发
